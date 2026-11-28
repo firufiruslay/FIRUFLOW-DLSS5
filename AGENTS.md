@@ -12,6 +12,21 @@ Este repo es el fork de Firuo (`firufiruslay/FIRUFLOW-DLSS5`), no el proyecto or
   los mismos pines que `.github/workflows/windows-build.yml`. Ese workflow ya no corre solo en
   cada push o PR; se lanza a mano cuando hace falta un build con atestación. Un PR que toque
   código de Windows indica qué build local lo verificó.
+- **Las Releases también salen del build local.** Se empaquetan con
+  `build-local.ps1 -Stage package -Public`, sin los runtimes del paquete original, y se suben a
+  la Release del tag `vX.Y.Z` con las notas de `docs/RELEASE_NOTES_ES.md`. El paquete local sin
+  `-Public` lleva esos runtimes y no se publica nunca.
+- **Al mezclar cambios del original (`git merge upstream/main`) se conserva todo lo de FIRUFLOW:**
+  - la marca FIRUSLAY / FIRUFLOW DLSS5: nombres, recursos de versión, wordmark y README;
+  - la activación con clave: `LicenseManager`, `veyra_license`, `LicenseGate.qml`, la sección
+    Licencia y `--release-license`;
+  - los enlaces al fork (`ProjectLinks.h`);
+  - el asistente de primer arranque, el estilo FIRUFLOW y el diagnóstico.
+
+  En cada conflicto se quedan las dos partes, y no entra ninguna sección de patrocinio ni enlace
+  de donación. Después de mezclar:
+  - busca `Likely7`, `Veyra-NRVideo`, `sponsor` y `赞助` en `src qml include apps`;
+  - compila y comprueba que, sin licencia, aparece la puerta de activación.
 - Se conserva la atribución a Veyra que exige la GPL-3.0 (créditos, avisos de terceros,
   copyright). Lo que no se conserva son los enlaces de donación o pago.
 - El contexto del workspace está en `../AGENTS.md` y `../project-memory/`.

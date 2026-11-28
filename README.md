@@ -70,13 +70,10 @@ capture-card drivers are installed separately. Requirements depend on the backen
 testing ran on an RTX 5070.
 
 Download the installer from the [download page](https://licenses-production-e1163291.up.railway.app/descargar)
-or the [latest release](https://github.com/firufiruslay/FIRUFLOW-DLSS5/releases/latest). Each release
-is built by the [Windows build workflow](.github/workflows/windows-build.yml) on a clean GitHub
-runner from a version tag, with its `SHA256SUMS` and a signed provenance attestation:
-
-```
-gh attestation verify <zip> -R firufiruslay/FIRUFLOW-DLSS5
-```
+or the [latest release](https://github.com/firufiruslay/FIRUFLOW-DLSS5/releases/latest). Releases are
+built on the channel's Windows machine with the same pinned dependencies as the
+[Windows build workflow](.github/workflows/windows-build.yml), and carry only redistributable
+runtimes; each one lists its `SHA256SUMS`.
 
 Start with the effects off, confirm picture and sound, then enable them one at a time. High
 resolution, layered NR and frame generation all raise GPU and VRAM use.
