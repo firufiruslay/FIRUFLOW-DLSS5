@@ -17,7 +17,7 @@
 
 ## Otros archivos
 
-- `…-portable.zip`: la misma app sin instalador. Descomprímela y abre `Veyra.exe`. Antes de borrar
+- `…-portable.zip`: la misma app sin instalador. Descomprímela y abre el ejecutable de la carpeta. Antes de borrar
   la carpeta, libera el equipo en **Ajustes → Licencia**, porque el ZIP no tiene desinstalador
   que lo haga por ti.
 - `SHA256SUMS.txt`: las sumas de comprobación de los archivos.
@@ -27,5 +27,5 @@
 En **Ajustes → Acerca de → Exportar diagnóstico** se guarda un ZIP con los registros, la tarjeta
 gráfica, el driver y el motor activo. Mándalo junto con lo que pasó.
 
-FIRUFLOW DLSS5 es software libre (GPL-3.0), basado en Veyra NR. El código fuente está en este
+FIRUFLOW DLSS5 es software libre (GPL-3.0). El código fuente está en este
 mismo repositorio.
