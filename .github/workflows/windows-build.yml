@@ -16,6 +16,10 @@ name: Windows build (reproducible)
 # a build with a provenance attestation when one is wanted.
 on:
   workflow_dispatch:
+  # A version tag is the one automatic run: it builds the release the download page and the
+  # app's update check point at, and only happens when a version is published.
+  push:
+    tags: ['v*']
 
 permissions:
   contents: read
@@ -285,7 +289,8 @@ jobs:
             C:\out\nvidia\*.zip
             C:\out\nvidia\*.exe
 
-  # A version tag publishes the NVIDIA package as a GitHub Release, which is where the
+  # On a version tag (pushed, or run by hand with --ref vX.Y.Z), this job publishes
+  # the NVIDIA package as a GitHub Release, which is where the
   # download page and the app's update check look. Its runtimes are only the redistributable
   # ones the build job stages; the original's NVIDIA runtimes never reach this job.
   release:
