@@ -1,5 +1,6 @@
 #include "veyra/base/PortableUpdateManifest.h"
 #include "veyra/base/PortableLayout.h"
+#include "veyra/base/ProjectLinks.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -66,14 +67,14 @@ QUrl releaseApiUrl(DownloadRoute route) {
     // GHFast only serves Release assets. Use the GitHub API on this route.
     if (route == DownloadRoute::GhFast) route = DownloadRoute::GitHub;
 #ifdef VEYRA_UPDATE_TEST_PORT
-    return routedUrl(origin() + QStringLiteral("/repos/Likely7/Veyra-NRVideo/releases/latest"), route);
+    return routedUrl(origin() + QStringLiteral("/repos/" VEYRA_PROJECT_REPO "/releases/latest"), route);
 #else
-    return routedUrl(QStringLiteral("https://api.github.com/repos/Likely7/Veyra-NRVideo/releases/latest"), route);
+    return routedUrl(QStringLiteral("https://api.github.com/repos/" VEYRA_PROJECT_REPO "/releases/latest"), route);
 #endif
 }
 
 QUrl assetUrl(const QString& version, const QString& asset, DownloadRoute route) {
-    return routedUrl(origin() + QStringLiteral("/Likely7/Veyra-NRVideo/releases/download/v")
+    return routedUrl(origin() + QStringLiteral("/" VEYRA_PROJECT_REPO "/releases/download/v")
         + version + u'/' + asset, route);
 }
 
@@ -90,7 +91,7 @@ bool allowedRedirect(const QUrl& url) {
 }
 
 QString packageAssetName(const QString& version, const QString& flavor) {
-    return QStringLiteral("Veyra-%1-%2-win64-portable.zip").arg(version, flavor);
+    return QStringLiteral("FIRUFLOW-DLSS5-%1-%2-win64-portable.zip").arg(version, flavor);
 }
 
 std::optional<UpdatePackage> readUpdateManifest(

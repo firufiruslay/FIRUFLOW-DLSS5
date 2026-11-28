@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.24)
 
-project(veyra VERSION 2.2.1 LANGUAGES C CXX)
+project(veyra VERSION 2.2.2 LANGUAGES C CXX)
 
 # The Windows runtime needs the resource compiler; Linux does not have one.
 if(WIN32)
@@ -1410,6 +1410,25 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   target_compile_options(veyra_update_checker PRIVATE /utf-8)
   target_include_directories(veyra_update_checker PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
   target_link_libraries(veyra_update_checker PUBLIC Qt6::Core Qt6::Gui Qt6::Network veyra_portable_manifest)
+  # Key activation against the FIRUFLOW key server (LicenseManager.h). The public key and the
+  # server are not secrets; clearing the key builds an app that does not ask for activation.
+  set(VEYRA_LICENSE_PUBLIC_KEY "a359730820aa2e45d6c54049473ce943e3c83fa2230e99400b8a4cd47f914ed9" CACHE STRING
+    "Ed25519 key that signs activation tokens, as 64 lowercase hex digits; empty disables activation")
+  set(VEYRA_LICENSE_SERVER "https://licenses-production-e1163291.up.railway.app" CACHE STRING
+    "Base URL of the activation server")
+  string(LENGTH "${VEYRA_LICENSE_PUBLIC_KEY}" veyra_license_key_length)
+  if(VEYRA_LICENSE_PUBLIC_KEY AND
+     (NOT veyra_license_key_length EQUAL 64 OR NOT VEYRA_LICENSE_PUBLIC_KEY MATCHES "^[0-9a-f]+$"))
+    message(FATAL_ERROR "VEYRA_LICENSE_PUBLIC_KEY must be a 32-byte Ed25519 public key in lowercase hex")
+  endif()
+  add_library(veyra_license STATIC src/ui/LicenseManager.cpp include/veyra/ui/LicenseManager.h)
+  set_target_properties(veyra_license PROPERTIES AUTOMOC ON)
+  target_compile_features(veyra_license PUBLIC cxx_std_20)
+  target_compile_options(veyra_license PRIVATE /utf-8)
+  target_compile_definitions(veyra_license PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN
+    VEYRA_LICENSE_PUBLIC_KEY="${VEYRA_LICENSE_PUBLIC_KEY}" VEYRA_LICENSE_SERVER="${VEYRA_LICENSE_SERVER}")
+  target_include_directories(veyra_license PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(veyra_license PUBLIC Qt6::Core Qt6::Network PRIVATE OpenSSL::Crypto advapi32)
   add_library(veyra_qml_bridge STATIC src/ui/QmlExportQueueModel.cpp include/veyra/ui/QmlExportQueueModel.h src/ui/QmlPlayerBridge.cpp src/ui/ThumbnailProvider.cpp
     src/ui/PlaylistModel.cpp include/veyra/ui/PlaylistModel.h
     src/ui/LiveTranslation.cpp src/ui/LiveTranslation.h
@@ -1437,6 +1456,7 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
     src/ui/bridge/FrameGeneration.cpp
     src/ui/bridge/Colour.cpp
     src/ui/bridge/Preferences.cpp
+    src/ui/bridge/Setup.cpp
     src/ui/bridge/AnrDownload.cpp
     src/ui/bridge/Capture.cpp
     src/ui/bridge/VirtualCaptureAudioSetup.cpp
@@ -1504,7 +1524,7 @@ if(VEYRA_BUILD_QML_UI AND Qt6_FOUND)
   # Widgets is needed only for QFileDialog: the native file picker is the one
   # piece of the old shell worth keeping, and its own dialog is what users
   # expect from a desktop app. No QWidget UI is created.
-  target_link_libraries(veyra_qml_bridge PUBLIC veyra_engine Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Network PRIVATE shell32 ole32 oleaut32 uiautomationcore iphlpapi ws2_32 ${FFMPEG_LIBRARIES})
+  target_link_libraries(veyra_qml_bridge PUBLIC veyra_engine Qt6::Core Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::Widgets Qt6::Network veyra_license PRIVATE shell32 ole32 oleaut32 uiautomationcore iphlpapi ws2_32 ${FFMPEG_LIBRARIES})
   add_executable(veyra_playlist_tests tests/unit/PlaylistModelTests.cpp src/ui/PlaylistModel.cpp include/veyra/ui/PlaylistModel.h)
   set_target_properties(veyra_playlist_tests PROPERTIES AUTOMOC ON)
   target_compile_features(veyra_playlist_tests PRIVATE cxx_std_20)

@@ -87,7 +87,42 @@ def verify_imports(package):
                     "--package", str(package), "--system-dir", str(system)], check=True)
 
 
-def assemble(stage, runtime, output, flavor, version):
+def add_release_runtimes(package, extra):
+    """Copy the runtimes fetch-release-runtimes.py staged, checking each identity."""
+    manifest = json.loads((extra / "release-runtimes-manifest.json").read_text(encoding="utf8"))
+    for row in manifest["files"]:
+        source = extra / row["path"]
+        if source.stat().st_size != row["size"] or digest(source) != row["sha256"]:
+            raise SystemExit("Runtime identity mismatch: " + row["path"])
+        target = package / row["path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    # The fork's own licence texts win; the release adds the ones for its runtimes.
+    for source in sorted((extra / "licenses").rglob("*")):
+        target = package / source.relative_to(extra)
+        if source.is_file() and not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+    print(f"added {len(manifest['files'])} release runtime files from {manifest['source']}")
+    return [r for r in manifest["files"] if "name" in r]
+
+
+def add_rife(package, rife):
+    """Copy the RIFE runtime fetch-rife.py staged, checking each identity."""
+    manifest = json.loads((rife / "rife-runtime-manifest.json").read_text(encoding="utf8"))
+    for row in manifest["files"]:
+        source = rife / row["name"]
+        if source.stat().st_size != row["size"] or digest(source) != row["sha256"]:
+            raise SystemExit("Runtime identity mismatch: " + row["name"])
+        target = package / row["path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    shutil.copytree(rife / "licenses", package / "licenses/rife", dirs_exist_ok=True)
+    print(f"added {len(manifest['files'])} RIFE runtime files")
+    return [dict(r, source=manifest["source"]) for r in manifest["files"]]
+
+
+def assemble(stage, runtime, output, flavor, version, extra=None, rife=None):
     """Copy the product stage, add the runtime, and record every file."""
     package = output / f"{PRODUCT}-{version}-{flavor}-win64-portable"
     if package.exists():
@@ -105,6 +140,17 @@ def assemble(stage, runtime, output, flavor, version):
         shutil.copyfile(source, target)
     shutil.copyfile(runtime / "vfg-runtime-manifest.json",
                     package / "runtime/nvidia-vfg/vfg-runtime-manifest.json")
+    listed = [dict(r, source=manifest["source"]) for r in manifest["files"]]
+    if extra:
+        listed += add_release_runtimes(package, extra)
+    if rife:
+        listed += add_rife(package, rife)
+    # The component list under Preferences reads this from runtime/experimental.
+    text = json.dumps({"package": version, "gpuPackage": flavor, "files": listed},
+                      ensure_ascii=False, indent=2) + "\n"
+    for relative in ("release-runtime-manifest.json", "runtime/experimental/release-runtime-manifest.json"):
+        (package / relative).parent.mkdir(parents=True, exist_ok=True)
+        (package / relative).write_text(text, encoding="utf8")
 
     files = sorted(f for f in package.rglob("*") if f.is_file())
     rows = [{"path": f.relative_to(package).as_posix(), "size": f.stat().st_size, "sha256": digest(f)}
@@ -195,10 +241,13 @@ def main():
     parser.add_argument("--flavor", default="NVIDIA", choices=("NVIDIA", "AMD"))
     parser.add_argument("--build", type=Path, help="Build directory, for the launcher and update worker")
     parser.add_argument("--iscc", type=Path, help="ISCC.exe; without it only the portable package is built")
+    parser.add_argument("--release-runtimes", type=Path,
+                        help="Output of fetch-release-runtimes.py; without it the package carries only the VFX runtime")
+    parser.add_argument("--rife", type=Path, help="Output of fetch-rife.py (runtime/rife)")
     args = parser.parse_args()
 
     args.output.mkdir(parents=True, exist_ok=True)
-    package = assemble(args.stage, args.runtime, args.output, args.flavor, args.version)
+    package = assemble(args.stage, args.runtime, args.output, args.flavor, args.version, args.release_runtimes, args.rife)
     verify_imports(package)
     archive(package)
     if args.iscc:

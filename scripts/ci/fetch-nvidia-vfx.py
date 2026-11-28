@@ -1,10 +1,10 @@
 """Stage the NVIDIA Video Effects runtime from its official wheel.
 
-The upstream project takes these five DLLs from the unmodified `nvidia-vfx`
+The upstream project takes these seven DLLs from the unmodified `nvidia-vfx`
 0.2.0.0 Windows wheel and records the wheel's identity in THIRD_PARTY_NOTICES.md;
 this fetches the same wheel from NVIDIA's own index and checks that identity
 before anything is extracted. A wheel is a ZIP, so no Python dependency is
-installed and nothing but these five files leaves it.
+installed and nothing but these seven files leaves it.
 
 The result is the `runtime/nvidia-vfg/` tree plus the manifest that
 package-vendor-release.py audits: one row per file, with size and digest.
@@ -25,14 +25,18 @@ URL = "https://pypi.nvidia.com/nvidia-vfx/" + WHEEL
 SIZE = 435809365
 SHA256 = "5aaf6a42bc6b6dbbf52fcb714194c994a6893cbbf7ada38bc2165a1f83e4a6fc"
 
-# The five native dependencies the VFG path uses. The wheel's nine unrelated NPP
-# libraries, its Python extension and its CLI are deliberately left behind.
+# The five native dependencies the VFG path uses, plus the two VfxSrBackend loads
+# for RTX Video SR high bitrate and streaming (THIRD_PARTY_NOTICES.md, 2.1.3).
+# The wheel's nine unrelated NPP libraries, TrueHDR, its Python extension and its
+# CLI are deliberately left behind.
 KEEP = (
     "cudart64_12.dll",
     "NVCVImage.dll",
     "nvngxruntime.dll",
     "NVVideoEffects.dll",
     "nvVFXVideoFrameGeneration.dll",
+    "nvVFXVideoSuperRes.dll",
+    "nvngx_vsr.dll",
 )
 
 
@@ -66,7 +70,7 @@ def verify(wheel):
 
 
 def extract(wheel, output):
-    """Copy the five runtime DLLs out of the wheel, wherever they sit in it."""
+    """Copy the runtime DLLs out of the wheel, wherever they sit in it."""
     output.mkdir(parents=True, exist_ok=True)
     rows = []
     with zipfile.ZipFile(wheel) as archive:
@@ -91,7 +95,7 @@ def extract(wheel, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True,
-                        help="Directory to write the five DLLs and the manifest into")
+                        help="Directory to write the DLLs and the manifest into")
     parser.add_argument("--cache", type=Path, help="Where to keep the downloaded wheel")
     args = parser.parse_args()
 

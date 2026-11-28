@@ -24,6 +24,8 @@ The build behind [@firuflow](https://www.tiktok.com/@firuflow): one real-time GP
 [**📖 Full technical README**](README.old.md)
 &nbsp;·&nbsp;
 [**🇨🇳 简体中文**](README_CN.md)
+&nbsp;·&nbsp;
+[**🇪🇸 Español**](README_ES.md)
 
 </div>
 
@@ -67,9 +69,10 @@ Windows 11 x64 with DirectX 12. Qt and the approved runtimes ship with the packa
 capture-card drivers are installed separately. Requirements depend on the backend — most upstream
 testing ran on an RTX 5070.
 
-This fork does not publish releases yet. Its reproducible package is built by the
-[Windows build workflow](.github/workflows/windows-build.yml) on a clean GitHub runner: open a
-run and download its portable ZIP artifact, then check it against the published `SHA256SUMS`.
+Download the installer from the [download page](https://licenses-production-e1163291.up.railway.app/descargar)
+or the [latest release](https://github.com/firufiruslay/FIRUFLOW-DLSS5/releases/latest). Each release
+is built by the [Windows build workflow](.github/workflows/windows-build.yml) on a clean GitHub
+runner from a version tag, with its `SHA256SUMS` and a signed provenance attestation:
 
 ```
 gh attestation verify <zip> -R firufiruslay/FIRUFLOW-DLSS5
@@ -120,5 +123,9 @@ requires, and it is where the engine comes from.
 
 ## Support
 
-Open an [issue](https://github.com/firufiruslay/FIRUFLOW-DLSS5/issues). There is nothing to buy,
-no account, and no donation link: this build is free software and stays that way.
+Open an [issue](https://github.com/firufiruslay/FIRUFLOW-DLSS5/issues) and attach the ZIP from
+**Settings → About → Export diagnostics**.
+
+The app asks for an activation key, each one valid on a limited number of PCs. The check is a
+courtesy: the terms allow removing it and GPL-3.0 guarantees the right to; configuring with
+`-DVEYRA_LICENSE_PUBLIC_KEY=` builds the app without it. There is no donation link.

@@ -14,6 +14,9 @@ import QtQuick.Layouts
 VPage {
     id: root
     signal requestPage(string page)
+    signal requestLicenseGate()
+    signal requestLicenseRelease()
+    signal requestSetupWizard()
     property Item fullscreenBackground
 
     property string section: "look"
@@ -52,6 +55,7 @@ VPage {
         { id: "ps5",   label: qsTr("PS5 串流"), icon: "gamepad" },
         { id: "keys",  label: qsTr("快捷键"), icon: "zap" },
         { id: "comp",  label: qsTr("组件与许可"), icon: "box" },
+        { id: "license", label: qsTr("许可证"), icon: "key" },
         { id: "about", label: qsTr("关于"), icon: "info" }
     ]
 
@@ -1367,6 +1371,18 @@ VPage {
                     visible: root.section === "comp"
                     onVisibleChanged: if (visible) veyra.refreshComponentList()
                     VH1 { text: qsTr("组件与许可") }
+                    VGroup {
+                        VRow {
+                            label: qsTr("首次设置向导")
+                            hint: qsTr("显卡、可用引擎、缺少的 NVIDIA 组件放在哪里")
+                            VButton { text: qsTr("打开"); onClicked: root.requestSetupWizard() }
+                        }
+                        VRow {
+                            label: qsTr("运行组件文件夹")
+                            hint: qsTr("不能随软件分发的组件放在这里")
+                            VButton { text: qsTr("打开目录"); ghost: true; onClicked: veyra.openRuntimeFolder() }
+                        }
+                    }
                     Text {
                         Layout.fillWidth: true
                         text: qsTr("运行组件均为实验运行时，非 NVIDIA 官方合作或认证。详细哈希见 release-runtime-manifest.json。")
@@ -1411,6 +1427,77 @@ VPage {
 
                 // --- 关于 ------------------------------------------------
                 ColumnLayout {
+                    id: secLicense
+                    Layout.fillWidth: true
+                    spacing: 12
+                    visible: root.section === "license"
+                    readonly property var lic: veyra.license
+                    readonly property bool hasExpiry: secLicense.lic.expiresAt && !isNaN(secLicense.lic.expiresAt.getTime())
+                    VH1 { text: qsTr("许可证") }
+                    VGroup {
+                        VRow {
+                            label: qsTr("状态")
+                            hint: !secLicense.lic.enforced ? qsTr("此版本不需要激活")
+                                  : secLicense.lic.state === "active" ? qsTr("已激活")
+                                  : secLicense.lic.state === "grace" ? qsTr("离线宽限期：还剩 %1 天，请连接网络续期").arg(secLicense.lic.graceDaysLeft)
+                                  : qsTr("未激活")
+                            VButton {
+                                text: qsTr("输入密钥")
+                                visible: secLicense.lic.enforced
+                                onClicked: root.requestLicenseGate()
+                            }
+                        }
+                        VRow {
+                            visible: secLicense.lic.enforced && secLicense.lic.keyHint.length > 0
+                            label: qsTr("密钥")
+                            hint: secLicense.lic.keyHint
+                        }
+                        VRow {
+                            visible: secLicense.lic.enforced && secLicense.lic.seats > 0
+                            label: qsTr("设备名额")
+                            hint: qsTr("已使用 %1 / %2 台").arg(secLicense.lic.used).arg(secLicense.lic.seats)
+                        }
+                        VRow {
+                            visible: secLicense.lic.enforced && secLicense.hasExpiry
+                            label: qsTr("令牌到期")
+                            hint: secLicense.hasExpiry
+                                  ? Qt.formatDateTime(secLicense.lic.expiresAt, "yyyy-MM-dd HH:mm") + " · "
+                                    + qsTr("到期后还有 %1 天离线宽限期").arg(14)
+                                  : ""
+                            VButton {
+                                text: secLicense.lic.busy ? qsTr("正在续期…") : qsTr("立即续期")
+                                enabled: !secLicense.lic.busy && secLicense.lic.storedKey.length > 0
+                                onClicked: secLicense.lic.renew()
+                            }
+                        }
+                        VRow {
+                            visible: secLicense.lic.enforced && secLicense.lic.storedKey.length > 0
+                            label: qsTr("释放这台电脑")
+                            hint: qsTr("换电脑或删除程序前，把这台电脑的名额还给密钥。释放后需要重新激活才能使用。")
+                            VButton {
+                                text: qsTr("释放")
+                                enabled: !secLicense.lic.busy
+                                onClicked: root.requestLicenseRelease()
+                            }
+                        }
+                        VRow {
+                            visible: secLicense.lic.enforced
+                            label: qsTr("条款和条件")
+                            hint: qsTr("在浏览器中查看当前版本")
+                            VButton { text: qsTr("查看"); ghost: true; onClicked: Qt.openUrlExternally(secLicense.lic.termsUrl) }
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        visible: secLicense.lic.error.length > 0
+                        text: secLicense.lic.error
+                        color: Theme.err
+                        font.family: Theme.fontUi
+                        font.pixelSize: Theme.fsBody
+                        wrapMode: Text.WordWrap
+                    }
+                }
+                ColumnLayout {
                     id: secAbout
                     Layout.fillWidth: true
                     spacing: 12
@@ -1424,7 +1511,7 @@ VPage {
                         }
                         ColumnLayout {
                             spacing: 4
-                            VH1 { text: "Veyra" }
+                            VH1 { text: "FIRUFLOW DLSS5" }
                             Text {
                                 text: qsTr("版本 ") + veyra.version
                                 color: Theme.t2
@@ -1498,6 +1585,11 @@ VPage {
                             label: qsTr("诊断信息")
                             hint: qsTr("复制后附在反馈里")
                             VButton { text: qsTr("复制"); onClicked: veyra.copyDiagnostics() }
+                        }
+                        VRow {
+                            label: qsTr("导出诊断")
+                            hint: qsTr("把日志、显卡、驱动和引擎状态打包成 ZIP，发给帮你排查的人")
+                            VButton { text: qsTr("导出…"); onClicked: veyra.exportDiagnostics() }
                         }
                         VRow {
                             label: qsTr("日志")

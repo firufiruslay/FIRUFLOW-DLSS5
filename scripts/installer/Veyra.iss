@@ -162,6 +162,12 @@ Name: "{userdesktop}\{#DisplayName}"; Filename: "{app}\{#LauncherExe}"; WorkingD
 [Run]
 Filename: "{app}\{#LauncherExe}"; Description: "{cm:LaunchProgram,FIRUFLOW DLSS5}"; WorkingDir: "{app}"; Flags: nowait postinstall skipifsilent unchecked
 
+; Gives this machine's activation seat back to the key server before the files go. The app
+; exits 0 even offline, so an uninstall never fails on it; the seat can still be freed from
+; the admin panel.
+[UninstallRun]
+Filename: "{app}\versions\{#AppVersion}\veyra_qml_ui.exe"; Parameters: "--release-license"; WorkingDir: "{app}"; Flags: runhidden waituntilterminated skipifdoesntexist; RunOnceId: "ReleaseLicense"
+
 [Code]
 const
   UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{#InstallId}_is1';
