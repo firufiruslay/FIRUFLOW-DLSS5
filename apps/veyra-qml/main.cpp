@@ -64,6 +64,7 @@
 #include "veyra/media/NetworkInput.h"
 #include "veyra/pipeline/AmdHipPreflight.h"
 #include "veyra/ui/InterfaceRenderer.h"
+#include "veyra/ui/LicenseManager.h"
 #include "veyra/ui/QmlDataDirectory.h"
 #include "veyra/ui/QmlDiskCache.h"
 #include "veyra/ui/PlaybackServer.h"   // Custom: local HTTP endpoint for the browser extension
@@ -1417,6 +1418,12 @@ static int runApplication(int argc, char** argv, QString& restartProgram, QStrin
 }
 
 int main(int argc, char** argv) {
+    // The uninstaller gives this machine's activation seat back (LicenseManager.h). It runs
+    // the versioned exe directly, so this must come before the launcher redirect below.
+    if (argc == 2 && std::strcmp(argv[1], "--release-license") == 0) {
+        QCoreApplication app(argc, argv);
+        return veyra::ui::LicenseManager::releaseHeadless(veyra::runtime::userDataDirectory() / L"user-data-2.0.0");
+    }
     if (argc == 2 && std::strcmp(argv[1], "--read-live-captions") == 0)
         return veyra::ui::runLiveCaptionReader();
     if (argc == 2 && std::strcmp(argv[1], "--asr-worker") == 0)

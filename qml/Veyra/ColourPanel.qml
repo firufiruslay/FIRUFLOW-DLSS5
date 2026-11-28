@@ -244,6 +244,18 @@ ColumnLayout {
             }
         }
     }
+    // FIRUFLOW: the brand look in one click (bridge/Setup.cpp applyFiruflowStyle).
+    VRow {
+        visible:!panel.compact&&typeof panel.api.applyFiruflowStyle==="function"
+        label:qsTr("FIRUFLOW 风格")
+        hint:qsTr("冷色阴影、深黑、柔和高光和更强的纹理")
+        VButton {
+            objectName:"colour-firuflow-style"
+            primary:true
+            text:qsTr("一键应用")
+            onClicked:panel.api.applyFiruflowStyle()
+        }
+    }
     // Colour presets: one Color node's settings (ColorLookStore), not the
     // whole-chain presets. Applying one replaces this instance only.
     VRow {

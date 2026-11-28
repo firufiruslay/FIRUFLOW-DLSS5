@@ -47,6 +47,8 @@ ColourMixer 1.0 ColourMixer.qml
 ColourPanel 1.0 ColourPanel.qml
 VScrollBar 1.0 VScrollBar.qml
 VConfirm 1.0 VConfirm.qml
+LicenseGate 1.0 LicenseGate.qml
+SetupWizard 1.0 SetupWizard.qml
 NrLayerEditor 1.0 NrLayerEditor.qml
 MaskEditor 1.0 MaskEditor.qml
 HudProtectControl 1.0 HudProtectControl.qml

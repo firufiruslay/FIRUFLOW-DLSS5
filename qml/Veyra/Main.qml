@@ -330,6 +330,9 @@ Window {
                 if (p === "translation") dialogs.open(p)
                 else root.goPage(p)
             }
+            onRequestLicenseGate: licenseGate.open()
+            onRequestLicenseRelease: licenseRelease.open()
+            onRequestSetupWizard: setupWizard.open()
         }
     }
 
@@ -938,6 +941,34 @@ Window {
         onAccepted: veyra.restartForOverlayCompatibility()
     }
 
+    // 设置 → 许可证 → 释放这台电脑 (LicenseManager.h).
+    VConfirm {
+        id: licenseRelease
+        objectName: "license-release-confirm"
+        glyph: "key"
+        title: qsTr("释放这台电脑？")
+        text: qsTr("这台电脑的名额会还给密钥，之后需要重新输入密钥才能使用。")
+        acceptText: qsTr("释放")
+        onAccepted: veyra.license.releaseThisMachine()
+    }
+
+    // Above everything else, the startup intro included: while activation is required the
+    // rest of the window takes no input.
+    LicenseGate { id: licenseGate }
+
+    // First-run setup (SetupWizard.qml): once, after the intro and once activation allows use.
+    SetupWizard { id: setupWizard }
+    function maybeOpenSetup() {
+        if (veyra.preferences.setupWizardDone === true || setupWizard.shown || introLoader.active) return
+        if (veyra.license.enforced && !veyra.license.usable) return
+        if (Object.keys(root.test).length !== 0) return
+        setupWizard.open()
+    }
+    Connections {
+        target: veyra.license
+        function onChanged() { root.maybeOpenSetup() }
+    }
+
     Connections {
         target: veyra
         function onPlaylistRequested() { onboarding.close(); playlistWindow.open() }
@@ -1070,6 +1101,7 @@ Window {
         homePage.introHold = false
         introLoader.active = false
         root.contentItem.forceActiveFocus()
+        root.maybeOpenSetup()
     }
     Connections {
         target: root
@@ -1107,6 +1139,7 @@ Window {
             homePage.introHold = true
             introLoader.active = true
         }
+        Qt.callLater(root.maybeOpenSetup)
     }
 
     // Startup music plays once, continuing after the intro or without it. Media-open

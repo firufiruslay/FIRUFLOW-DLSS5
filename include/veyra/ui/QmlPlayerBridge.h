@@ -120,6 +120,7 @@ class QmlPlayerBridge : public QObject {
     // list here could drift from what the package actually contains.
     Q_PROPERTY(QVariantList componentList READ componentList NOTIFY componentListChanged)
     Q_PROPERTY(QObject* updates READ updates CONSTANT)
+    Q_PROPERTY(QObject* license READ license CONSTANT)
 
     // --- capture dialog ----------------------------------------------------
     // Device and format lists come from the source's own enumeration, so the UI
@@ -903,6 +904,7 @@ public:
     Q_INVOKABLE void openFeedbackPage();
     Q_INVOKABLE void openReleasesPage();
     QObject* updates() const;
+    QObject* license() const;
     QVariantList audioDevices() const;
     QVariantList gpuMonitorChoices() const;
     QString computeGpuHint() const;
@@ -1500,6 +1502,12 @@ public:
     // Diagnostics for the settings page: what the engine actually reports,
     // never a summary written by hand.
     Q_INVOKABLE QString diagnosticsReport() const;
+    // First-run setup and support (bridge/Setup.cpp).
+    Q_INVOKABLE QVariantMap setupReport() const;
+    Q_INVOKABLE void rescanEffects();
+    Q_INVOKABLE void openRuntimeFolder();
+    Q_INVOKABLE void exportDiagnostics();
+    Q_INVOKABLE bool applyFiruflowStyle();
     Q_INVOKABLE void openProjectPage();
     Q_INVOKABLE void copyDiagnostics();
     // Re-reads the runtime manifest (Settings → 组件与许可 calls it when shown).
@@ -1658,6 +1666,7 @@ private:
     QObject* nvidiaVrrProfile_ = nullptr;
     LiveTranslation* liveTranslation_ = nullptr;
     QObject* updates_ = nullptr;
+    QObject* license_ = nullptr;
 };
 
 } // namespace veyra::ui
