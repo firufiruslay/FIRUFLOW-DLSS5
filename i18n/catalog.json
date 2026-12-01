@@ -50194,6 +50194,45 @@
    "de": "Maus als Gyroskop",
    "pt-BR": "Mouse como giroscópio",
    "ru": "Мышь как гироскоп"
+  },
+  {
+   "zh": "AMD NR 画面增强",
+   "src": "qml/Veyra/SetupWizard.qml",
+   "zh-TW": "AMD NR 畫面增強",
+   "en": "AMD NR image enhancement",
+   "ja": "AMD NR image enhancement",
+   "ko": "AMD NR image enhancement",
+   "es": "Mejora de imagen NR de AMD",
+   "fr": "AMD NR image enhancement",
+   "de": "AMD NR image enhancement",
+   "pt-BR": "AMD NR image enhancement",
+   "ru": "AMD NR image enhancement"
+  },
+  {
+   "zh": "AMD 补帧（AMF）",
+   "src": "qml/Veyra/SetupWizard.qml",
+   "zh-TW": "AMD 補幀（AMF）",
+   "en": "AMD frame generation (AMF)",
+   "ja": "AMD frame generation (AMF)",
+   "ko": "AMD frame generation (AMF)",
+   "es": "Generación de fotogramas de AMD (AMF)",
+   "fr": "AMD frame generation (AMF)",
+   "de": "AMD frame generation (AMF)",
+   "pt-BR": "AMD frame generation (AMF)",
+   "ru": "AMD frame generation (AMF)"
+  },
+  {
+   "zh": "AMD 显卡：FSR 超分辨率和补帧、AMD 补帧（AMF）、RIFE 和调色都可以用；DLSS 和 RTX Video 只支持 NVIDIA RTX。AMD NR 用的是 NVIDIA 的模型权重，不能随软件分发。",
+   "src": "qml/Veyra/SetupWizard.qml",
+   "zh-TW": "AMD 顯示卡：FSR 超解析度和補幀、AMD 補幀（AMF）、RIFE 和調色都可以使用；DLSS 和 RTX Video 只支援 NVIDIA RTX。AMD NR 使用的是 NVIDIA 的模型權重，不能隨軟體散布。",
+   "en": "AMD card: FSR upscaling and frame generation, AMD frame generation (AMF), RIFE and colour grading all work; DLSS and RTX Video need an NVIDIA RTX. AMD NR uses NVIDIA's model weights, so it can't ship with the app.",
+   "ja": "AMD card: FSR upscaling and frame generation, AMD frame generation (AMF), RIFE and colour grading all work; DLSS and RTX Video need an NVIDIA RTX. AMD NR uses NVIDIA's model weights, so it can't ship with the app.",
+   "ko": "AMD card: FSR upscaling and frame generation, AMD frame generation (AMF), RIFE and colour grading all work; DLSS and RTX Video need an NVIDIA RTX. AMD NR uses NVIDIA's model weights, so it can't ship with the app.",
+   "es": "Tarjeta AMD: funcionan la superresolución y la generación de fotogramas FSR, la generación de fotogramas de AMD (AMF), RIFE y el ajuste de color; DLSS y RTX Video necesitan una NVIDIA RTX. El NR de AMD usa los pesos del modelo de NVIDIA, así que no se puede incluir con la app.",
+   "fr": "AMD card: FSR upscaling and frame generation, AMD frame generation (AMF), RIFE and colour grading all work; DLSS and RTX Video need an NVIDIA RTX. AMD NR uses NVIDIA's model weights, so it can't ship with the app.",
+   "de": "AMD card: FSR upscaling and frame generation, AMD frame generation (AMF), RIFE and colour grading all work; DLSS and RTX Video need an NVIDIA RTX. AMD NR uses NVIDIA's model weights, so it can't ship with the app.",
+   "pt-BR": "AMD card: FSR upscaling and frame generation, AMD frame generation (AMF), RIFE and colour grading all work; DLSS and RTX Video need an NVIDIA RTX. AMD NR uses NVIDIA's model weights, so it can't ship with the app.",
+   "ru": "AMD card: FSR upscaling and frame generation, AMD frame generation (AMF), RIFE and colour grading all work; DLSS and RTX Video need an NVIDIA RTX. AMD NR uses NVIDIA's model weights, so it can't ship with the app."
   }
  ]
 }

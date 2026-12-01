@@ -1,6 +1,8 @@
 ## Cómo instalar FIRUFLOW DLSS5
 
-1. Descarga **`FIRUFLOW-DLSS5-…-NVIDIA-win64-setup.exe`** de la lista de archivos de abajo.
+1. Descarga el instalador de tu tarjeta gráfica de la lista de archivos de abajo:
+   - **NVIDIA**: `FIRUFLOW-DLSS5-…-NVIDIA-win64-setup.exe`
+   - **AMD Radeon**: `FIRUFLOW-DLSS5-…-AMD-win64-setup.exe`
 2. Ábrelo. Si Windows muestra "Windows protegió tu PC", pulsa **Más información → Ejecutar de
    todas formas**. El instalador no lleva firma de pago y por eso Windows avisa.
 3. Sigue el asistente. No pide permisos de administrador: se instala solo para tu usuario.
@@ -14,6 +16,8 @@
 - Windows 10 u 11 de 64 bits.
 - Una tarjeta gráfica con DirectX 12. Las funciones DLSS, RTX Video y generación de fotogramas de
   NVIDIA necesitan una **NVIDIA RTX** y un driver reciente.
+- En AMD funcionan la superresolución y la generación de fotogramas FSR, la generación de
+  fotogramas de AMD (AMF, la instala el driver de AMD), RIFE y el ajuste de color.
 
 ## Otros archivos
 

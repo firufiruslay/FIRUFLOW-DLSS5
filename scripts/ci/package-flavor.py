@@ -122,7 +122,22 @@ def add_rife(package, rife):
     return [dict(r, source=manifest["source"]) for r in manifest["files"]]
 
 
-def assemble(stage, runtime, output, flavor, version, extra=None, rife=None):
+def add_fidelityfx(package, fidelityfx):
+    """Copy AMD's signed FidelityFX runtime fetch-fidelityfx.py staged, checking each identity."""
+    manifest = json.loads((fidelityfx / "fidelityfx-runtime-manifest.json").read_text(encoding="utf8"))
+    for row in manifest["files"]:
+        source = fidelityfx / row["path"]
+        if source.stat().st_size != row["size"] or digest(source) != row["sha256"]:
+            raise SystemExit("Runtime identity mismatch: " + row["path"])
+        target = package / row["path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+    shutil.copytree(fidelityfx / "licenses", package / "licenses", dirs_exist_ok=True)
+    print(f"added {len(manifest['files'])} FidelityFX runtime files")
+    return manifest["files"]
+
+
+def assemble(stage, runtime, output, flavor, version, extra=None, rife=None, fidelityfx=None):
     """Copy the product stage, add the runtime, and record every file."""
     package = output / f"{PRODUCT}-{version}-{flavor}-win64-portable"
     if package.exists():
@@ -130,17 +145,24 @@ def assemble(stage, runtime, output, flavor, version, extra=None, rife=None):
     shutil.copytree(stage, package)
     (package / "CI-BUILD.txt").unlink(missing_ok=True)
 
-    manifest = json.loads((runtime / "vfg-runtime-manifest.json").read_text(encoding="utf8"))
-    for row in manifest["files"]:
-        source = runtime / row["name"]
-        if source.stat().st_size != row["size"] or digest(source) != row["sha256"]:
-            raise SystemExit("Runtime identity mismatch: " + row["name"])
-        target = package / row["path"]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source, target)
-    shutil.copyfile(runtime / "vfg-runtime-manifest.json",
-                    package / "runtime/nvidia-vfg/vfg-runtime-manifest.json")
-    listed = [dict(r, source=manifest["source"]) for r in manifest["files"]]
+    # NVIDIA Video Effects (VFG, VSR) runs only on RTX, so the AMD flavour goes without it.
+    listed, sources = [], []
+    if runtime:
+        manifest = json.loads((runtime / "vfg-runtime-manifest.json").read_text(encoding="utf8"))
+        for row in manifest["files"]:
+            source = runtime / row["name"]
+            if source.stat().st_size != row["size"] or digest(source) != row["sha256"]:
+                raise SystemExit("Runtime identity mismatch: " + row["name"])
+            target = package / row["path"]
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+        shutil.copyfile(runtime / "vfg-runtime-manifest.json",
+                        package / "runtime/nvidia-vfg/vfg-runtime-manifest.json")
+        listed += [dict(r, source=manifest["source"]) for r in manifest["files"]]
+        sources.append(manifest["source"])
+    if fidelityfx:
+        listed += add_fidelityfx(package, fidelityfx)
+        sources.append("AMD FidelityFX SDK v2.3.0")
     if extra:
         listed += add_release_runtimes(package, extra)
     if rife:
@@ -157,7 +179,7 @@ def assemble(stage, runtime, output, flavor, version, extra=None, rife=None):
             for f in files]
     (package / "package-manifest.json").write_text(json.dumps({
         "product": PRODUCT, "version": version, "flavor": flavor,
-        "runtime": manifest["source"], "files": rows,
+        "runtime": sources, "files": rows,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
     print(f"assembled {len(rows)} files in {package.name}")
     return package
@@ -235,7 +257,7 @@ def build_setup(args, package, version, flavor):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", type=Path, required=True, help="The CI product stage")
-    parser.add_argument("--runtime", type=Path, required=True, help="Staged GPU runtime with its manifest")
+    parser.add_argument("--runtime", type=Path, help="Output of fetch-nvidia-vfx.py (NVIDIA flavour only)")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--version", required=True)
     parser.add_argument("--flavor", default="NVIDIA", choices=("NVIDIA", "AMD"))
@@ -244,10 +266,16 @@ def main():
     parser.add_argument("--release-runtimes", type=Path,
                         help="Output of fetch-release-runtimes.py; without it the package carries only the VFX runtime")
     parser.add_argument("--rife", type=Path, help="Output of fetch-rife.py (runtime/rife)")
+    parser.add_argument("--fidelityfx", type=Path, help="Output of fetch-fidelityfx.py (FSR, any GPU)")
     args = parser.parse_args()
+    if args.flavor == "NVIDIA" and not args.runtime:
+        raise SystemExit("The NVIDIA flavour needs --runtime (fetch-nvidia-vfx.py)")
+    if args.flavor == "AMD" and args.runtime:
+        raise SystemExit("The AMD flavour does not carry the NVIDIA Video Effects runtime")
 
     args.output.mkdir(parents=True, exist_ok=True)
-    package = assemble(args.stage, args.runtime, args.output, args.flavor, args.version, args.release_runtimes, args.rife)
+    package = assemble(args.stage, args.runtime, args.output, args.flavor, args.version, args.release_runtimes,
+                       args.rife, args.fidelityfx)
     verify_imports(package)
     archive(package)
     if args.iscc:

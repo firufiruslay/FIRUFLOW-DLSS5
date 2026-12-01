@@ -22,7 +22,9 @@ Item {
         { id: "hdr", name: qsTr("RTX Video HDR") },
         { id: "sr5", name: qsTr("FSR 超分辨率") },
         { id: "fsr3", name: qsTr("FSR 帧生成") },
-        { id: "rife", name: qsTr("RIFE 补帧") }
+        { id: "rife", name: qsTr("RIFE 补帧") },
+        { id: "nr4", name: qsTr("AMD NR 画面增强") },
+        { id: "amdfrc", name: qsTr("AMD 补帧（AMF）") }
     ]
     function open() { refresh(); shown = true }
     function refresh() { report = veyra.setupReport() }
@@ -101,6 +103,8 @@ Item {
                     visible: wizard.report.gpuFound === true && wizard.report.rtx !== true
                     text: wizard.report.vendor === "nvidia"
                           ? qsTr("这块 NVIDIA 显卡不是 RTX：DLSS、RTX Video 和 NVIDIA 补帧用不了，FSR、RIFE 和调色可以用。")
+                          : wizard.report.vendor === "amd"
+                          ? qsTr("AMD 显卡：FSR 超分辨率和补帧、AMD 补帧（AMF）、RIFE 和调色都可以用；DLSS 和 RTX Video 只支持 NVIDIA RTX。AMD NR 用的是 NVIDIA 的模型权重，不能随软件分发。")
                           : qsTr("这不是 NVIDIA RTX 显卡：DLSS、RTX Video 和 NVIDIA 补帧用不了，FSR、RIFE 和调色可以用。")
                     color: Theme.warn
                     font.family: Theme.fontUi
