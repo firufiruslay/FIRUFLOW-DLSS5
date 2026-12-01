@@ -12,10 +12,13 @@ Este repo es el fork de Firuo (`firufiruslay/FIRUFLOW-DLSS5`), no el proyecto or
   los mismos pines que `.github/workflows/windows-build.yml`. Ese workflow ya no corre solo en
   cada push o PR; se lanza a mano cuando hace falta un build con atestación. Un PR que toque
   código de Windows indica qué build local lo verificó.
-- **Las Releases también salen del build local.** Se empaquetan con
-  `build-local.ps1 -Stage package -Public`, sin los runtimes del paquete original, y se suben a
-  la Release del tag `vX.Y.Z` con las notas de `docs/RELEASE_NOTES_ES.md`. El paquete local sin
-  `-Public` lleva esos runtimes y no se publica nunca.
+- **Las Releases también salen del build local.**
+  - **Paquetes públicos:** se generan con `build-local.ps1 -Stage package -Public` (NVIDIA) y
+    con `-Public -Flavor AMD` (Radeon), sin los runtimes del paquete original.
+  - **Publicación:** `publish-release.ps1` sube los dos a la Release del tag `vX.Y.Z`, con las
+    notas de `docs/RELEASE_NOTES_ES.md`.
+  - **Paquete interno:** sin `-Public` el paquete lleva esos runtimes y no se publica nunca. Eso
+    incluye el NR de AMD, que usa los pesos y la DLL de NVIDIA.
 - **Al mezclar cambios del original (`git merge upstream/main`) se conserva todo lo de FIRUFLOW:**
   - la marca FIRUSLAY / FIRUFLOW DLSS5: nombres, recursos de versión, wordmark y README;
   - la activación con clave: `LicenseManager`, `veyra_license`, `LicenseGate.qml`, la sección
